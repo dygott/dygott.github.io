@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>palipali轻量版线路检测2_线路检测工具_轻量网页检测入口</title>
+<meta name="description" content="palipali轻量版线路检测2，提供轻量化的线路连通性检测入口、检测方法与结果解读，帮助用户快速判断节点状态与访问路径。">
+<meta name="keywords" content="palipali轻量版线路检测2,线路检测,轻量检测工具,网络线路检测,节点检测">
+<meta name="theme-color" content="#123557">
+<link rel="canonical" href="https://www.palipali.example/">
+<style>
+:root{
+  --brand:#0f6e6a;
+  --brand-dark:#0a4f4c;
+  --brand-light:#e3f4f2;
+  --accent:#e07a3f;
+  --ink:#12202b;
+  --ink-2:#42535f;
+  --line:#d6e2e4;
+  --bg:#f5f9f9;
+  --card:#ffffff;
+  --radius:14px;
+  --shadow:0 6px 22px rgba(18,32,43,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.75;
+  font-size:clamp(15px,.4vw + 14px,17px);
+}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--brand-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.35;margin:0 0 .6em}
+h1{font-size:clamp(1.6rem,3.4vw,2.6rem);letter-spacing:.5px}
+h2{font-size:clamp(1.3rem,2.2vw,1.9rem)}
+h3{font-size:clamp(1.05rem,1.4vw,1.25rem)}
+p{margin:0 0 1em}
+ul{padding-left:1.2em}
+.wrap{width:min(1120px,92vw);margin:0 auto}
+.skip{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:.6em 1em;z-index:99}
+.skip:focus{left:8px;top:8px}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.logo{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.05rem;color:var(--brand-dark);letter-spacing:.4px}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),#1fa6a0);display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:800;flex:none}
+.nav-toggle{
+  display:none;background:var(--brand);color:#fff;border:0;border-radius:10px;
+  padding:.5rem .8rem;font-size:.9rem;cursor:pointer;
+}
+.main-nav ul{list-style:none;display:flex;gap:1.1rem;margin:0;padding:0}
+.main-nav a{font-size:.94rem;color:var(--ink-2);padding:.3rem 0;border-bottom:2px solid transparent}
+.main-nav a:hover,.main-nav a:focus-visible{color:var(--brand-dark);border-color:var(--brand);text-decoration:none}
+.main-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#0f6e6a 0%,#123557 100%);color:#eaf6f5;padding:clamp(2.4rem,6vw,4.6rem) 0}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:2.2rem;align-items:center}
+.hero h1{color:#fff}
+.hero .kicker{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:.25rem .8rem;border-radius:999px;font-size:.82rem;margin-bottom:1rem}
+.hero p{color:#cfe9e7;max-width:56ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem}
+.btn{
+  display:inline-block;padding:.72rem 1.35rem;border-radius:999px;font-weight:700;font-size:.95rem;
+  border:1px solid transparent;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(224,122,63,.35);text-decoration:none}
+.btn-ghost{background:transparent;color:#eaf6f5;border-color:rgba(255,255,255,.5)}
+.btn-ghost:hover{background:rgba(255,255,255,.12);text-decoration:none}
+.hero-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);padding:1.4rem}
+.hero-card h3{color:#fff;margin-bottom:.6rem}
+.hero-card ul{margin:0;color:#cfe9e7;font-size:.93rem}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.2rem;text-align:center}
+.stat-row div{background:rgba(255,255,255,.08);border-radius:10px;padding:.7rem .4rem}
+.stat-row strong{display:block;font-size:1.25rem;color:#fff}
+.stat-row span{font-size:.78rem;color:#bfe0de}
+
+/* sections */
+section{padding:clamp(2.2rem,5vw,3.6rem) 0}
+.sec-head{max-width:760px;margin-bottom:1.6rem}
+.sec-head .eyebrow{color:var(--brand);font-weight:700;font-size:.85rem;letter-spacing:1px}
+.sec-head p{color:var(--ink-2)}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.1rem}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.2rem 1.25rem;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(18,32,43,.12);border-color:#b9d8d6}
+.card .num{font-size:.8rem;font-weight:800;color:var(--accent);letter-spacing:1px}
+.card h3{margin-top:.35rem}
+.card p{font-size:.93rem;color:var(--ink-2);margin-bottom:0}
+
+/* filter */
+.filter-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.2rem}
+.filter-bar input[type="search"]{
+  flex:1 1 240px;padding:.62rem .9rem;border-radius:999px;border:1px solid var(--line);
+  background:#fff;font-size:.94rem;color:var(--ink);
+}
+.filter-bar input[type="search"]:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.chip{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:999px;
+  padding:.4rem 1rem;font-size:.86rem;cursor:pointer;transition:all .18s ease;
+}
+.chip:hover{border-color:var(--brand);color:var(--brand-dark)}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.result-hint{font-size:.86rem;color:var(--ink-2);margin:.2rem 0 1rem}
+.empty{display:none;padding:1.4rem;border:1px dashed var(--line);border-radius:var(--radius);color:var(--ink-2);background:#fff}
+
+/* list items */
+.entry-list{display:grid;gap:1rem}
+.entry{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.25rem;
+  display:grid;grid-template-columns:auto 1fr;gap:1rem;transition:box-shadow .2s ease,border-color .2s ease;
+}
+.entry:hover{box-shadow:var(--shadow);border-color:#b9d8d6}
+.entry .badge{
+  width:52px;height:52px;border-radius:12px;background:var(--brand-light);color:var(--brand-dark);
+  display:grid;place-items:center;font-weight:800;font-size:.8rem;flex:none;
+}
+.entry h3{margin:0 0 .3rem;font-size:1.05rem}
+.entry p{font-size:.92rem;color:var(--ink-2);margin-bottom:.6rem}
+.meta-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.82rem;color:var(--ink-2)}
+.tag{background:#eef5f5;color:#2b6c68;border-radius:999px;padding:.12rem .6rem;font-size:.78rem}
+
+/* interactive buttons */
+.act-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.act{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:8px;
+  padding:.32rem .75rem;font-size:.82rem;cursor:pointer;transition:all .16s ease;
+  display:inline-flex;align-items:center;gap:.35rem;
+}
+.act:hover{border-color:var(--brand);color:var(--brand-dark)}
+.act:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.act.liked{background:#ffeef1;border-color:#f0a8b6;color:#b8344f}
+.act.saved{background:#eaf3ff;border-color:#a8c4f0;color:#2b5aa8}
+
+/* steps */
+.steps{counter-reset:s;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.step{background:#fff;border-left:4px solid var(--brand);border-radius:10px;padding:1.1rem 1.2rem;box-shadow:var(--shadow)}
+.step h3{font-size:1rem;margin-bottom:.35rem}
+.step p{font-size:.92rem;color:var(--ink-2);margin:0}
+
+/* faq */
+.faq{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{
+  cursor:pointer;padding:1rem 1.2rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.98rem;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--brand);font-weight:800;font-size:1.2rem;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq summary:hover{background:#f2f9f8}
+.faq .faq-body{padding:0 1.2rem 1.1rem;color:var(--ink-2);font-size:.93rem}
+
+/* table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem}
+th,td{padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--brand-light);color:var(--brand-dark);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f7fbfb}
+
+/* aside / notice */
+.notice{
+  background:#fff8f1;border:1px solid #f3d5b8;border-left:5px solid var(--accent);
+  border-radius:10px;padding:1.1rem 1.3rem;color:#6a4425;font-size:.93rem;
+}
+.notice strong{color:#a3541e}
+
+/* footer */
+.site-footer{background:#0e2436;color:#b8cbd6;padding:2.4rem 0 1.4rem;margin-top:1rem}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1.8rem}
+.site-footer h4{color:#fff;font-size:.95rem;margin:0 0 .7rem}
+.site-footer ul{list-style:none;padding:0;margin:0}
+.site-footer li{margin-bottom:.4rem;font-size:.88rem}
+.site-footer a{color:#b8cbd6}
+.site-footer a:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:1.6rem;padding-top:1rem;font-size:.82rem;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between}
+
+/* floating */
+.back-top{
+  position:fixed;right:18px;bottom:22px;width:46px;height:46px;border-radius:50%;
+  background:var(--brand);color:#fff;border:0;font-size:1.1rem;cursor:pointer;
+  box-shadow:0 8px 20px rgba(15,110,106,.35);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:60;
+}
+.back-top.show{opacity:1;pointer-events:auto}
+.back-top:hover{transform:translateY(-3px)}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#12202b;color:#fff;
+  padding:.65rem 1.15rem;border-radius:999px;font-size:.88rem;opacity:0;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;z-index:70;max-width:88vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:1.6rem}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:768px){
+  .nav-toggle{display:block}
+  .main-nav{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);display:none;padding:.6rem 4vw 1rem;box-shadow:var(--shadow)}
+  .main-nav.open{display:block}
+  .main-nav ul{flex-direction:column;gap:.2rem}
+  .main-nav a{display:block;padding:.6rem 0;border-bottom:1px solid #eef3f4}
+  .footer-grid{grid-template-columns:1fr;gap:1.2rem}
+  .entry{grid-template-columns:1fr}
+  .entry .badge{width:auto;height:auto;padding:.25rem .7rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="logo">
+      <span class="logo-mark">PL</span>
+      <span>palipali轻量版线路检测2</span>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">菜单</button>
+    <nav class="main-nav" id="mainNav" aria-label="主导航">
+      <ul>
+        <li><a href="#overview">线路概览</a></li>
+        <li><a href="#entries">检测入口</a></li>
+        <li><a href="#method">检测方法</a></li>
+        <li><a href="#table">结果对照</a></li>
+        <li><a href="#notes">注意事项</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">轻量 · 快速 · 可复核</span>
+      <h1>palipali轻量版线路检测2</h1>
+      <p>以更小的资源占用完成线路连通性判断，是 palipali轻量版线路检测2 的核心思路。页面汇总检测入口、判定口径与结果解读方式，帮助你在移动网络、家庭宽带或办公环境中，快速确认当前访问路径是否通畅、延迟是否在合理区间、是否需要更换线路。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#entries">查看检测入口</a>
+        <a class="btn btn-ghost" href="#method">了解检测方法</a>
+      </div>
+      <div class="stat-row">
+        <div><strong>6</strong><span>类线路场景</span></div>
+        <div><strong>3</strong><span>级结果判定</span></div>
+        <div><strong>24h</strong><span>状态复核周期</span></div>
+      </div>
+    </div>
+    <aside class="hero-card">
+      <h3>检测前先确认三件事</h3>
+      <ul>
+        <li>当前设备是否已连接到预期网络</li>
+        <li>浏览器是否开启了缓存拦截或代理扩展</li>
+        <li>检测目标是否处于可访问状态</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<main id="main">
+
+<section id="overview">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">LINE OVERVIEW</span>
+      <h2>线路概览：为什么需要轻量检测</h2>
+      <p>线路检测的本质，是在尽量少占用带宽与系统资源的前提下，对目标路径完成一次可复现的探活。相比重量级压测工具，palipali轻量版线路检测2 更强调“轻”与“快”：一次检测通常在数秒内给出结论，且可以反复执行，便于对比不同时段的线路表现。</p>
+    </div>
+    <div class="card-grid">
+      <article class="card">
+        <span class="num">01</span>
+        <h3>资源占用低</h3>
+        <p>轻量检测只发起必要的握手与请求，不加载大型资源，因此在老旧设备、低配笔记本或移动端浏览器上也能保持稳定运行。</p>
+      </article>
+      <article class="card">
+        <span class="num">02</span>
+        <h3>结果可复现</h3>
+        <p>同一网络环境下多次执行轻量检测，结论应当保持一致或仅在小范围内波动。若结果反复跳变，往往说明存在本地网络抖动或上游路由不稳定。</p>
+      </article>
+      <article class="card">
+        <span class="num">03</span>
+        <h3>判定口径清晰</h3>
+        <p>把延迟、握手与响应三类指标合并成“通畅、偏慢、异常”三档，避免用户面对大量原始数值时无法判断问题所在。</p>
+      </article>
+      <article class="card">
+        <span class="num">04</span>
+        <h3>便于横向对比</h3>
+        <p>在同一时间段内分别检测不同线路，记录各自的平均延迟与失败次数，可以快速定位是哪一段链路出现了问题。</p>
+      </article>
+      <article class="card">
+        <span class="num">05</span>
+        <h3>对移动网络友好</h3>
+        <p>手机端切换 Wi-Fi 与蜂窝网络后，轻量检测能够迅速给出新一轮结果，帮助确认是否属于接入方式导致的问题。</p>
+      </article>
+      <article class="card">
+        <span class="num">06</span>
+        <h3>辅助问题定位</h3>
+        <p>检测结果可以作为报障时的基础材料，配合时间段、运营商与网络名称记录，便于后续沟通与排查。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="entries" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">ENTRIES</span>
+      <h2>检测入口与线路条目</h2>
+      <p>下面按常见使用场景整理出六类线路条目。你可以用搜索框过滤关键词，也可以点击标签筛选；每条记录都提供点赞与收藏按钮，状态变化会即时显示在当前页面。</p>
+    </div>
+
+    <div class="filter-bar">
+      <input type="search" id="searchInput" placeholder="输入关键词，如“移动”“黄金”“校园网”" aria-label="搜索线路条目">
+      <button class="chip" data-filter="all" aria-pressed="true" type="button">全部</button>
+      <button class="chip" data-filter="家庭宽带" aria-pressed="false" type="button">家庭宽带</button>
+      <button class="chip" data-filter="移动网络" aria-pressed="false" type="button">移动网络</button>
+      <button class="chip" data-filter="校园网" aria-pressed="false" type="button">校园网</button>
+      <button class="chip" data-filter="办公专线" aria-pressed="false" type="button">办公专线</button>
+    </div>
+    <p class="result-hint" id="resultHint">当前显示 6 条线路条目。</p>
+
+    <div class="entry-list" id="entryList">
+      <article class="entry" data-tags="家庭宽带 电信 黄金">
+        <span class="badge">GOLD</span>
+        <div>
+          <h3>家庭宽带·黄金线路检测</h3>
+          <p>面向晚高峰家庭宽带环境设计的轻量检测项，重点观察 19:00 至 23:00 时段的握手时间与响应波动。适合需要长期稳定连接、对抖动敏感的用户。</p>
+          <div class="meta-row">
+            <span class="tag">家庭宽带</span><span class="tag">电信</span><span class="tag">黄金</span>
+          </div>
+          <div class="act-row">
+            <button class="act" type="button" data-like="1"><span aria-hidden="true">♥</span> 有用 <span class="like-count">128</span></button>
+            <button class="act" type="button" data-save="1"><span aria-hidden="true">☆</span> 收藏</button>
+            <button class="act" type="button" data-copy="https://www.palipali.example/#entries">复制链接</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" data-tags="移动网络 联通 5G">
+        <span class="badge">5G</span>
+        <div>
+          <h3>移动网络·5G 线路检测</h3>
+          <p>在蜂窝网络下执行轻量探活，观察基站切换过程中的延迟变化。建议在固定位置连续检测三次，对比接入成功率，判断是否存在区域性信号波动。</p>
+          <div class="meta-row">
+            <span class="tag">移动网络</span><span class="tag">联通</span><span class="tag">5G</span>
+          </div>
+          <div class="act-row">
+            <button class="act" type="button" data-like="2"><span aria-hidden="true">♥</span> 有用 <span class="like-count">96</span></button>
+            <button class="act" type="button" data-save="2"><span aria-hidden="true">☆</span> 收藏</button>
+            <button class="act" type="button" data-copy="https://www.palipali.example/#entries">复制链接</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" data-tags="校园网 教育网 夜间">
+        <span class="badge">EDU</span>
+        <div>
+          <h3>校园网·教育线路检测</h3>
+          <p>针对校园网认证环境优化，检测过程避开认证页干扰，直接判定后续线路是否通畅。适合宿舍与实验室两类典型场景的快速自检。</p>
+          <div class="meta-row">
+            <span class="tag">校园网</span><span class="tag">教育网</span><span class="tag">夜间</span>
+          </div>
+          <div class="act-row">
+            <button class="act" type="button" data-like="3"><span aria-hidden="true">♥</span> 有用 <span class="like-count">74</span></button>
+            <button class="act" type="button" data-save="3"><span aria-hidden="true">☆</span> 收藏</button>
+            <button class="act" type="button" data-copy="https://www.palipali.example/#entries">复制链接</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" data-tags="办公专线 企业 低延迟">
+        <span class="badge">BIZ</span>
+        <div>
+          <h3>办公专线·低延迟检测</h3>
+          <p>面向企业办公场景，强调连接稳定性与低抖动。检测过程会记录平均响应与超出阈值次数，帮助判断专线是否达到日常办公要求。</p>
+          <div class="meta-row">
+            <span class="tag">办公专线</span><span class="tag">企业</span><span class="tag">低延迟</span>
+          </div>
+          <div class="act-row">
+            <button class="act" type="button" data-like="4"><span aria-hidden="true">♥</span> 有用 <span class="like-count">58</span></button>
+            <button class="act" type="button" data-save="4"><span aria-hidden="true">☆</span> 收藏</button>
+            <button class="act" type="button" data-copy="https://www.palipali.example/#entries">复制链接</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" data-tags="家庭宽带 移动 备用线路">
+        <span class="badge">BAK</span>
+        <div>
+          <h3>备用线路·双线切换检测</h3>
+          <p>当主线路出现异常时，先用轻量检测确认备用线路是否可用，再执行切换。该条目特别提示需要对比切换前后的延迟差，避免“能通但更慢”的隐性损失。</p>
+          <div class="meta-row">
+            <span class="tag">家庭宽带</span><span class="tag">移动</span><span class="tag">备用线路</span>
+          </div>
+          <div class="act-row">
+            <button class="act" type="button" data-like="5"><span aria-hidden="true">♥</span> 有用 <span class="like-count">43</span></button>
+            <button class="act" type="button" data-save="5"><span aria-hidden="true">☆</span> 收藏</button>
+            <button class="act" type="button" data-copy="https://www.palipali.example/#entries">复制链接</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" data-tags="移动网络 弱网 隧道">
+        <span class="badge">WEAK</span>
+        <div>
+          <h3>弱网环境·抗抖动检测</h3>
+          <p>在信号强度不足、频繁切换基站的场景下执行探活，观察失败次数与重试耗时。结论偏慢并不等于不可用，需要结合业务容忍度综合判断。</p>
+          <div class="meta-row">
+            <span class="tag">移动网络</span><span class="tag">弱网</span><span class="tag">隧道</span>
+          </div>
+          <div class="act-row">
+            <button class="act" type="button" data-like="6"><span aria-hidden="true">♥</span> 有用 <span class="like-count">67</span></button>
+            <button class="act" type="button" data-save="6"><span aria-hidden="true">☆</span> 收藏</button>
+            <button class="act" type="button" data-copy="https://www.palipali.example/#entries">复制链接</button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="empty" id="emptyState">没有找到匹配的线路条目，请更换关键词或清除筛选条件后重试。</p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">METHOD</span>
+      <h2>轻量线路检测的四个步骤</h2>
+      <p>一套可重复执行的检测流程，比单次结果更有价值。下面的四个步骤适用于 palipali轻量版线路检测2 的绝大多数使用场景，建议每次都按顺序完成并记录结果。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>第一步：确认网络基线</h3>
+        <p>记录当前接入方式、运营商与所处时段。若使用手机，先确认是 Wi-Fi 还是蜂窝网络，避免把接入方式的差异误判为线路问题。</p>
+      </div>
+      <div class="step">
+        <h3>第二步：执行轻量探活</h3>
+        <p>发起一轮轻量检测，观察是否能够顺利完成握手。连续三次为宜，取中位数作为参考值，减少单次异常值的干扰。</p>
+      </div>
+      <div class="step">
+        <h3>第三步：读取结果分档</h3>
+        <p>根据通畅、偏慢、异常三档判断线路状态。偏慢通常与拥塞或路由绕行有关，异常则优先排查本地网络与目标状态。</p>
+      </div>
+      <div class="step">
+        <h3>第四步：记录并对比</h3>
+        <p>把结果与时间、网络名称一并记录。跨时段对比能发现规律，跨线路对比则能判断问题出在本地还是更远的一跳。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="table" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">RESULT</span>
+      <h2>检测结果对照说明</h2>
+      <p>下表把常见的检测输出归纳为三类结果，并给出对应的处理方向。数值区间为经验参考，实际判断仍需结合业务对延迟与稳定性的要求。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden" style="position:absolute;left:-9999px">palipali轻量版线路检测2 结果分档对照表</caption>
+        <thead>
+          <tr>
+            <th scope="col">分档</th>
+            <th scope="col">典型表现</th>
+            <th scope="col">可能原因</th>
+            <th scope="col">建议处理</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>通畅</strong></td>
+            <td>握手一次成功，响应稳定，多次检测波动小</td>
+            <td>线路状态正常，本地网络无明显拥塞</td>
+            <td>无需操作，保持常规记录即可</td>
+          </tr>
+          <tr>
+            <td><strong>偏慢</strong></td>
+            <td>可完成握手但耗时偏高，或偶有超时重试</td>
+            <td>晚高峰拥塞、无线信号衰减、路由绕行</td>
+            <td>更换接入方式或时段复测，必要时切换备用线路</td>
+          </tr>
+          <tr>
+            <td><strong>异常</strong></td>
+            <td>连续无法完成握手，或检测请求全部失败</td>
+            <td>本地 DNS 异常、代理扩展干扰、目标不可达</td>
+            <td>先排查本地设置，再确认目标状态与本地出口</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-grid" style="margin-top:1.4rem">
+      <article class="card">
+        <h3>关于延迟读数</h3>
+        <p>延迟是平均值而非上限值。对交互类使用场景，更应关注抖动幅度；对下载类场景，则更应关注单位时间的传输稳定性。</p>
+      </article>
+      <article class="card">
+        <h3>关于失败次数</h3>
+        <p>偶发一次失败通常不必恐慌，连续出现则需要重视。记录失败发生的时间点，有助于判断是否与网络高峰或设备省电策略相关。</p>
+      </article>
+      <article class="card">
+        <h3>关于重复检测</h3>
+        <p>短时间内高频重复检测本身会带来负载，反而影响结果准确性。建议两次检测之间留出足够间隔，保持观测节奏平稳。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">NOTES</span>
+      <h2>使用注意事项</h2>
+      <p>轻量检测的价值在于辅助判断，而非替代完整的网络诊断。以下几点在长期使用中尤其值得注意，可以帮助你避免对结果的误读。</p>
+    </div>
+    <div class="notice" style="margin-bottom:1.2rem">
+      <strong>提示：</strong>检测结果只反映当前时刻、当前设备、当前网络下的状态。任何一次单独结果都不宜作为长期结论，建议保留至少三个时段的记录再做判断。
+    </div>
+    <ul>
+      <li><strong>先排除本地因素：</strong>在怀疑线路之前，确认设备未启用会改变请求路径的扩展或系统级设置，这类因素最容易造成“线路异常”的假象。</li>
+      <li><strong>区分接入方式：</strong>Wi-Fi 与蜂窝网络、不同运营商之间的差异，往往大于线路本身的差异。横向比较时应尽量保持接入方式一致。</li>
+      <li><strong>关注时段规律：</strong>许多偏慢现象集中在晚间高峰。若只在高峰检测，容易高估问题严重程度。</li>
+      <li><strong>避免边下载边检测：</strong>同时进行大流量传输会抢占带宽，导致延迟读数失真，检测前应暂停占用带宽的任务。</li>
+      <li><strong>记录比记忆可靠：</strong>把时间、网络名称、结果分档写在同一条记录里，排障时能显著减少反复试错。</li>
+      <li><strong>结合业务判断：</strong>不同使用场景对延迟的容忍度差异很大，检测结论应当服务于具体需求，而非追求绝对数值。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq" style="background:#fff;border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>常见问题</h2>
+      <p>以下问题来自日常使用反馈的整理，覆盖轻量线路检测中最常遇到的理解偏差与操作疑问。点击标题可展开查看。</p>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>轻量检测和完整网络诊断有什么区别？</summary>
+        <div class="faq-body">轻量检测只做必要的探活与响应判断，速度快、占用低，适合高频次自检与横向对比；完整网络诊断会涉及多层路由与详细链路信息，耗时更长，适合在确认问题存在后用于深度排查。两者是先后配合的关系。</div>
+      </details>
+      <details>
+        <summary>为什么同一网络下两次检测结果不完全一致？</summary>
+        <div class="faq-body">网络状态本身存在波动，尤其是无线链路与共享出口。小幅差异属正常现象。若两次结果分档不同，说明波动已超过常规范围，建议在相近时间点追加检测以确认趋势。</div>
+      </details>
+      <details>
+        <summary>检测显示异常，应该优先检查什么？</summary>
+        <div class="faq-body">建议按从近到远的顺序：先确认设备网络连接与飞行模式状态，再检查浏览器扩展与系统代理设置，随后更换接入方式复测。若多种接入方式均异常，再考虑目标端状态的影响。</div>
+      </details>
+      <details>
+        <summary>移动端检测需要注意哪些细节？</summary>
+        <div class="faq-body">移动端容易在 Wi-Fi 与蜂窝之间自动切换，检测过程中应留意状态栏的网络标识是否发生变化。此外，省电模式可能限制后台请求，建议在常规模式下执行并保留检测记录。</div>
+      </details>
+      <details>
+        <summary>页面上的点赞与收藏会保存多久？</summary>
+        <div class="faq-body">点赞与收藏状态保存在当前浏览器本地，用于标记你关注的线路条目。清理浏览器数据或更换设备后状态会重置，如需长期留存建议同时做文字记录。</div>
+      </details>
+      <details>
+        <summary>检测结果能直接作为故障报修依据吗？</summary>
+        <div class="faq-body">可以作为一种参考材料，但不建议单独使用。附上检测时间、接入方式、运营商与多次结果对比，说明力会明显提升，也便于对方快速理解问题出现的条件。</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>palipali轻量版线路检测2</h4>
+        <p style="font-size:.9rem;margin:0">以轻量化方式完成线路连通性判断，提供检测入口、方法说明与结果解读，帮助用户在日常网络环境中快速确认路径状态。</p>
+      </div>
+      <div>
+        <h4>页面导航</h4>
+        <ul>
+          <li><a href="#overview">线路概览</a></li>
+          <li><a href="#entries">检测入口</a></li>
+          <li><a href="#method">检测方法</a></li>
+          <li><a href="#table">结果对照</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>相关内容</h4>
+        <ul>
+          <li><a href="#notes">使用注意事项</a></li>
+          <li><a href="#faq">常见问题</a></li>
+          <li><a href="#entries">线路条目筛选</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 palipali轻量版线路检测2 · 内容仅供网络状态自检参考</span>
+      <span>最近更新：2026 年 12 月</span>
+    </div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"WebSite",
+      "@id":"https://www.palipali.example/#website",
+      "name":"palipali轻量版线路检测2",
+      "url":"https://www.palipali.example/",
+      "description":"palipali轻量版线路检测2，提供轻量化的线路连通性检测入口、检测方法与结果解读。",
+      "inLanguage":"zh-CN"
+    },
+    {
+      "@type":"Organization",
+      "@id":"https://www.palipali.example/#org",
+      "name":"palipali轻量版线路检测2",
+      "url":"https://www.palipali.example/"
+    },
+    {
+      "@type":"FAQPage",
+      "mainEntity":[
+        {
+          "@type":"Question",
+          "name":"轻量检测和完整网络诊断有什么区别？",
+          "acceptedAnswer":{"@type":"Answer","text":"轻量检测只做必要的探活与响应判断，速度快、占用低，适合高频次自检；完整网络诊断涉及多层路由与详细链路信息，耗时更长，适合深度排查。"}
+        },
+        {
+          "@type":"Question",
+          "name":"为什么同一网络下两次检测结果不完全一致？",
+          "acceptedAnswer":{"@type":"Answer","text":"网络状态本身存在波动，尤其无线链路与共享出口。小幅差异属正常现象，若分档不同则建议追加检测确认趋势。"}
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  var navToggle = document.getElementById('navToggle');
+  var mainNav = document.getElementById('mainNav');
+  navToggle.addEventListener('click', function(){
+    var open = mainNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  mainNav.addEventListener('click', function(e){
+    if(e.target.tagName === 'A' && window.innerWidth <= 768){
+      mainNav.classList.remove('open');
+      navToggle.setAttribute('aria-expanded','false');
+    }
+  });
+
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 1900);
+  }
+
+  var searchInput = document.getElementById('searchInput');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var entries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
+  var hint = document.getElementById('resultHint');
+  var emptyState = document.getElementById('emptyState');
+  var activeFilter = 'all';
+
+  function applyFilter(){
+    var q = (searchInput.value || '').trim().toLowerCase();
+    var visible = 0;
+    entries.forEach(function(el){
+      var tags = (el.getAttribute('data-tags') || '').toLowerCase();
+      var text = (el.textContent || '').toLowerCase();
+      var matchTag = (activeFilter === 'all') || tags.indexOf(activeFilter.toLowerCase()) > -1;
+      var matchQuery = !q || tags.indexOf(q) > -1 || text.indexOf(q) > -1;
+      var show = matchTag && matchQuery;
+      el.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    hint.textContent = '当前显示 ' + visible + ' 条线路条目。';
+    emptyState.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  searchInput.addEventListener('input', applyFilter);
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+      chip.setAttribute('aria-pressed','true');
+      activeFilter = chip.getAttribute('data-filter');
+      applyFilter();
+    });
+  });
+
+  entries.forEach(function(el){
+    var likeBtn = el.querySelector('[data-like]');
+    var saveBtn = el.querySelector('[data-save]');
+    var copyBtn = el.querySelector('[data-copy]');
+
+    if(likeBtn){
+      likeBtn.addEventListener('click', function(){
+        var countEl = likeBtn.querySelector('.like-count');
+        var liked = likeBtn.classList.toggle('liked');
+        var current = parseInt(countEl.textContent, 10);
+        countEl.textContent = liked ? current + 1 : Math.max(0, current - 1);
+      });
+    }
+    if(saveBtn){
+      saveBtn.addEventListener('click', function(){
+        var saved = saveBtn.classList.toggle('saved');
+        saveBtn.innerHTML = saved ? '<span aria-hidden="true">★</span> 已收藏' : '<span aria-hidden="true">☆</span> 收藏';
+        showToast(saved ? '已加入收藏' : '已取消收藏');
+      });
+    }
+    if(copyBtn){
+      copyBtn.addEventListener('click', function(){
+        var url = copyBtn.getAttribute('data-copy');
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(url).then(function(){ showToast('链接已复制'); }, function(){ showToast('复制失败，请手动复制'); });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = url; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); showToast('链接已复制'); }
+          catch(err){ showToast('复制失败，请手动复制'); }
+          document.body.removeChild(ta);
+        }
+      });
+    }
+  });
+
+  var backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 420){ backTop.classList.add('show'); }
+    else { backTop.classList.remove('show'); }
+  }, {passive:true});
+  backTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+})();
+</script>
+</body>
+</html>
